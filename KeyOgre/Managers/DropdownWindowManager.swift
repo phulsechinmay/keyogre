@@ -32,8 +32,8 @@ class DropdownWindowManager: ObservableObject {
         guard let screen = NSScreen.main else { return }
         let screenFrame = screen.frame
 
-        // Position window at top center of screen, initially off-screen
-        let startY = screenFrame.maxY
+        // Position window off-screen initially (will be positioned below menu bar when shown)
+        let startY = screenFrame.maxY  // Off-screen above everything
         let windowX = (screenFrame.width - windowWidth) / 2
 
         let initialFrame = NSRect(
@@ -54,7 +54,9 @@ class DropdownWindowManager: ObservableObject {
         window.contentViewController = hostingController
 
         // Critical configuration for fullscreen overlay
-        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.maximumWindow)))
+        // Use level 50 - high enough for fullscreen apps (>24) but below menu dropdowns (<101)
+        // NSMainMenuWindowLevel = 24, NSPopUpMenuWindowLevel = 101
+        window.level = NSWindow.Level(rawValue: 50)
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -83,10 +85,11 @@ class DropdownWindowManager: ObservableObject {
         // Get the main screen for positioning
         guard let screen = NSScreen.main else { return }
         let screenFrame = screen.frame
+        let visibleFrame = screen.visibleFrame
 
-        // Position window at top center of screen, initially off-screen
-        let startY = screenFrame.maxY
-        let finalY = screenFrame.maxY - windowHeight - 20  // 20px from top
+        // Position window below menu bar, initially off-screen above
+        let startY = screenFrame.maxY  // Start off-screen above everything
+        let finalY = visibleFrame.maxY - windowHeight - 10  // Position below menu bar with 10px margin
         let windowX = (screenFrame.width - windowWidth) / 2
 
         // Set initial position (off-screen)
@@ -119,6 +122,7 @@ class DropdownWindowManager: ObservableObject {
 
         isVisible = false
         let currentFrame = window.frame
+        // Hide to off-screen position above everything (same as initial position)
         let finalY = NSScreen.main?.frame.maxY ?? currentFrame.maxY
 
         print("KeyOgre: Starting hide animation from \(currentFrame.minY) to \(finalY)")
