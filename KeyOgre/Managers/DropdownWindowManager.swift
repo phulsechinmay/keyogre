@@ -5,15 +5,20 @@ import AppKit
 import SwiftUI
 
 class DropdownWindowManager: ObservableObject {
-    private var overlayWindow: NSWindow?
+    private var _overlayWindow: NSWindow?
     @Published var isVisible = false
+    
+    // Expose overlay window for immediate hiding during space changes
+    var overlayWindow: NSWindow? {
+        return _overlayWindow
+    }
 
     private let windowWidth: CGFloat = 900
     private let windowHeight: CGFloat = 550
 
     // Create the overlay window in applicationDidFinishLaunching for fullscreen compatibility
     func createOverlayWindow(keyEventTap: KeyEventTap) {
-        guard overlayWindow == nil else { return }
+        guard _overlayWindow == nil else { return }
 
         print("KeyOgre: Creating overlay window in applicationDidFinishLaunching")
 
@@ -53,27 +58,33 @@ class DropdownWindowManager: ObservableObject {
 
         window.contentViewController = hostingController
 
-        // Critical configuration for fullscreen overlay
-        // Use level 50 - high enough for fullscreen apps (>24) but below menu dropdowns (<101)
-        // NSMainMenuWindowLevel = 24, NSPopUpMenuWindowLevel = 101
-        window.level = NSWindow.Level(rawValue: 50)
+        // Critical configuration for fullscreen overlay - iTerm2-style floating window
+        // Use statusBar level - high enough for animations (25) but with iTerm2 collection behavior
+        window.level = .statusBar
+        // iTerm2's exact collection behavior: "display on the same space as the full screen window"
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = true
-        window.animationBehavior = .none
+        // Enable animations - remove the .none restriction
+        window.animationBehavior = .documentWindow
+        // iTerm2's "Pin hotkey window" behavior - prevents focus loss issues
         window.hidesOnDeactivate = false
 
-        overlayWindow = window
-        print("KeyOgre: ✅ Overlay window created successfully in applicationDidFinishLaunching")
+        _overlayWindow = window
+        print("KeyOgre: ✅ Overlay window created successfully with iTerm2-style configuration")
+        print("KeyOgre: Window level: \(window.level.rawValue) (.statusBar)")
+        print("KeyOgre: Collection behavior: \(window.collectionBehavior.rawValue)")
+        print("KeyOgre: Animation behavior: \(window.animationBehavior.rawValue)")
+        print("KeyOgre: Hides on deactivate: \(window.hidesOnDeactivate)")
     }
 
     func showDropdown(keyEventTap: KeyEventTap) {
         print("KeyOgre: showDropdown called")
-        guard let window = overlayWindow else {
+        guard let window = _overlayWindow else {
             print("KeyOgre: No overlay window available, creating one...")
             createOverlayWindow(keyEventTap: keyEventTap)
-            guard let window = overlayWindow else { return }
+            guard let window = _overlayWindow else { return }
             return showDropdown(keyEventTap: keyEventTap)
         }
 
@@ -100,7 +111,15 @@ class DropdownWindowManager: ObservableObject {
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         isVisible = true
-        print("KeyOgre: ✅ Window shown successfully")
+        
+        // Pin window to current space by removing canJoinAllSpaces while visible
+        // This prevents the window from following space changes
+        window.collectionBehavior = [.fullScreenAuxiliary]
+        
+        print("KeyOgre: ✅ Window shown successfully on space with iTerm2 config")
+        print("KeyOgre: Final position: x=\(windowX), y=\(finalY)")
+        print("KeyOgre: Window on screen: \(window.screen?.localizedName ?? "unknown")")
+        print("KeyOgre: Collection behavior updated to pin to current space: \(window.collectionBehavior.rawValue)")
 
         // Animate slide down
         NSAnimationContext.runAnimationGroup { context in
@@ -115,7 +134,7 @@ class DropdownWindowManager: ObservableObject {
 
     func hideDropdown() {
         print("KeyOgre: hideDropdown called")
-        guard let window = overlayWindow, isVisible else {
+        guard let window = _overlayWindow, isVisible else {
             print("KeyOgre: No window to hide or already hidden")
             return
         }
@@ -139,6 +158,11 @@ class DropdownWindowManager: ObservableObject {
             )
         }) { [weak self] in
             print("KeyOgre: Hide animation completed")
+            
+            // Restore original collection behavior for next show
+            window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            print("KeyOgre: Collection behavior restored for next show: \(window.collectionBehavior.rawValue)")
+            
             // Hide window but keep it available for reuse (critical for fullscreen overlay)
             window.orderOut(nil)
         }

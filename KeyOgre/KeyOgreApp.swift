@@ -17,6 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupMenuBarApp()
         setupGlobalHotkey()
+        setupSpaceChangeMonitoring()
         
         // Creating window from AppDelegate is necessary for it to show up 
         // as overlay on fullscreen apps
@@ -67,10 +68,81 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
     
+    private func setupSpaceChangeMonitoring() {
+        // Monitor workspace changes to auto-hide when swiping to new fullscreen windows
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(activeSpaceDidChange),
+            name: NSWorkspace.activeSpaceDidChangeNotification,
+            object: nil
+        )
+        
+        // Also monitor for app activation changes which can indicate space switches
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(activeApplicationDidChange),
+            name: NSWorkspace.didActivateApplicationNotification,
+            object: nil
+        )
+        
+        print("KeyOgre: Space change and app activation monitoring enabled")
+    }
+    
+    @objc private func activeSpaceDidChange(_ notification: Notification) {
+        print("KeyOgre: Active space changed - checking if window should auto-hide")
+        
+        // Hide when space change is detected
+        if isWindowVisible {
+            print("KeyOgre: Auto-hiding window due to space change")
+            hideWindowImmediately()
+        }
+    }
+    
+    @objc private func activeApplicationDidChange(_ notification: Notification) {
+        // This catches fullscreen app switches that might not trigger space change notifications
+        if let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication {
+            print("KeyOgre: App activation changed to: \(app.localizedName ?? "unknown")")
+            
+            // If our window is visible and a different app becomes active, hide the window
+            if isWindowVisible && app.bundleIdentifier != Bundle.main.bundleIdentifier {
+                print("KeyOgre: Auto-hiding window due to app switch to: \(app.localizedName ?? "unknown")")
+                hideWindowImmediately()
+            }
+        }
+    }
+    
+    private func hideWindowImmediately() {
+        guard let window = dropdownManager.overlayWindow, isWindowVisible else { return }
+        
+        print("KeyOgre: Hiding window immediately without animation")
+        
+        // Stop key monitoring
+        keyEventTap.stopMonitoring()
+        
+        // Restore original collection behavior for next show
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        print("KeyOgre: Collection behavior restored for next show: \(window.collectionBehavior.rawValue)")
+        
+        // Hide immediately without animation
+        window.orderOut(nil)
+        
+        // Update both state variables to ensure synchronization
+        isWindowVisible = false
+        dropdownManager.isVisible = false
+        
+        // Update menu bar menu text
+        menuBarManager?.updateMenuText(isVisible: false)
+        
+        print("KeyOgre: Window hidden immediately - both states synchronized")
+    }
+    
     func applicationWillTerminate(_ notification: Notification) {
         print("KeyOgre: App terminating, cleaning up KeyboardShortcuts and KeyEventTap")
         keyboardShortcutsManager.removeGlobalHotkey()
         keyEventTap.stopMonitoring()
+        
+        // Clean up space change monitoring
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
     }
     
     // MARK: - Window Management
@@ -83,6 +155,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func showWindow() {
+        print("KeyOgre: showWindow called - current state: isWindowVisible=\(isWindowVisible), dropdownManager.isVisible=\(dropdownManager.isVisible)")
+        
+        // Reset state if out of sync - this handles cases where window was hidden by space changes
+        // but our state wasn't updated properly
+        if !dropdownManager.isVisible {
+            isWindowVisible = false
+        }
+        
         // Start key monitoring when showing window
         keyEventTap.startMonitoring()
         
