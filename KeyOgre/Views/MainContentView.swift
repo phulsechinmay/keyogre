@@ -67,6 +67,7 @@ struct MainContentView: View {
                         .environmentObject(keyEventTap)
                         .environmentObject(keyboardLayoutManager)
                         .frame(height: 280)  // Increased height for larger keyboard display
+                        .padding(.top, keyboardLayoutManager.currentLayout is ZMKKeyboardLayout ? 15 : 0)
                     
                     // Keyboard selection dropdown
                     KeyboardSelectionView()

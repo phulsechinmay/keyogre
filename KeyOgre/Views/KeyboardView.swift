@@ -33,6 +33,7 @@ struct KeyboardView: View {
                     drawKey(context: context, key: key, frame: scaledFrame, scale: scale)
                 }
             }
+        .scaleEffect(keyboardLayout.currentLayout is ZMKKeyboardLayout ? 1.2 : 1.0)
         .onAppear {
             keyEventTap.pressedKeysSet
                 .receive(on: DispatchQueue.main)
