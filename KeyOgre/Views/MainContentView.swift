@@ -66,6 +66,7 @@ struct MainContentView: View {
                     KeyboardView()
                         .environmentObject(keyEventTap)
                         .environmentObject(keyboardLayoutManager)
+                        .frame(height: 280)  // Increased height for larger keyboard display
                     
                     // Keyboard selection dropdown
                     KeyboardSelectionView()

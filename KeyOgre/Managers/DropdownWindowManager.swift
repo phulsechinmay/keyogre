@@ -45,7 +45,7 @@ class DropdownWindowManager: ObservableObject {
         return _overlayWindow
     }
 
-    private let windowWidth: CGFloat = 900
+    private let windowWidth: CGFloat = 1100
     private let windowHeight: CGFloat = 550
 
     // MARK: - Window Creation
