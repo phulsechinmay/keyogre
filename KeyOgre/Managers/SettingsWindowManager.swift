@@ -60,6 +60,9 @@ class SettingsWindowManager: ObservableObject {
         window.minSize = NSSize(width: 650, height: 450)
         window.center()
         
+        // Set window level to appear above the overlay window
+        window.level = .floating
+        
         // Store reference and show
         settingsWindow = window
         window.makeKeyAndOrderFront(nil)

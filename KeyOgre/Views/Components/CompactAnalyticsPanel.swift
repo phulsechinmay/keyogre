@@ -89,7 +89,7 @@ struct CompactAnalyticsPanel: View {
         .frame(width: 70) // Much more compact
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .fill(theme.settingsInputBackgroundColor.opacity(0.8))
+                .fill(theme.tabbarColor.opacity(0.8))
                 .stroke(theme.keyBorder, lineWidth: 0.5)
         )
     }

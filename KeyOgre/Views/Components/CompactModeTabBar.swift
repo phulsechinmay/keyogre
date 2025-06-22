@@ -21,7 +21,7 @@ struct CompactModeTabBar: View {
         .padding(.horizontal, 6)
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .fill(theme.settingsInputBackgroundColor.opacity(0.8))
+                .fill(theme.tabbarColor.opacity(0.8))
                 .stroke(theme.keyBorder, lineWidth: 0.5)
         )
     }

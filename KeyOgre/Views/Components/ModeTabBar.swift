@@ -24,7 +24,7 @@ struct ModeTabBar: View {
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Color(red: 0.274, green: 0.274, blue: 0.274))
+                    .fill(theme.tabbarColor)
                     .background(.ultraThinMaterial)
             )
             

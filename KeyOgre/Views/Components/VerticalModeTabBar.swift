@@ -21,7 +21,7 @@ struct VerticalModeTabBar: View {
         .padding(.horizontal, 8)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(theme.settingsInputBackgroundColor.opacity(0.8))
+                .fill(theme.tabbarColor.opacity(0.8))
                 .stroke(theme.keyBorder, lineWidth: 0.5)
         )
     }
