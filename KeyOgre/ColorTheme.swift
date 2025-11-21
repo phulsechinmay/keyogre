@@ -11,6 +11,8 @@ struct ColorTheme {
     let windowBackground: Color
     let settingsInputBackgroundColor: Color
     let tabbarColor: Color
+    let darkBackgroundColor: Color
+    let innerViewBackgroundColor: Color
     let characterCorrect: Color
     let characterIncorrect: Color
     let characterUpcoming: Color
@@ -26,6 +28,8 @@ struct ColorTheme {
         windowBackground: Color(red: 0.98, green: 0.98, blue: 0.99),
         settingsInputBackgroundColor: Color(red: 0.231, green: 0.231, blue: 0.227),
         tabbarColor: Color(red: 0.274, green: 0.274, blue: 0.274),
+        darkBackgroundColor: Color(red: 0.165, green: 0.165, blue: 0.157),
+        innerViewBackgroundColor: Color(red: 0.19, green: 0.19, blue: 0.18),
         characterCorrect: Color.green.opacity(0.8),
         characterIncorrect: Color.red.opacity(0.8),
         characterUpcoming: Color.gray.opacity(0.6),
@@ -42,6 +46,8 @@ struct ColorTheme {
         windowBackground: Color(red: 0.95, green: 0.95, blue: 0.98, opacity: 0.5),
         settingsInputBackgroundColor: Color(red: 0.231, green: 0.231, blue: 0.227),
         tabbarColor: Color(red: 0.274, green: 0.274, blue: 0.274),
+        darkBackgroundColor: Color(red: 0.165, green: 0.165, blue: 0.157),
+        innerViewBackgroundColor: Color(red: 0.19, green: 0.19, blue: 0.18),
         characterCorrect: Color.green.opacity(0.8),
         characterIncorrect: Color.red.opacity(0.8),
         characterUpcoming: Color.gray.opacity(0.6),
@@ -58,6 +64,8 @@ struct ColorTheme {
         windowBackground: Color(red: 0.20, green: 0.20, blue: 0.22),
         settingsInputBackgroundColor: Color(red: 0.231, green: 0.231, blue: 0.227),
         tabbarColor: Color(red: 0.274, green: 0.274, blue: 0.274),
+        darkBackgroundColor: Color(red: 0.165, green: 0.165, blue: 0.157),
+        innerViewBackgroundColor: Color(red: 0.19, green: 0.19, blue: 0.18),
         characterCorrect: Color.green.opacity(0.8),
         characterIncorrect: Color.red.opacity(0.8),
         characterUpcoming: Color.gray.opacity(0.6),
@@ -74,6 +82,8 @@ struct ColorTheme {
         windowBackground: Color(red: 0.231, green: 0.231, blue: 0.227), // Color(red: 0.29, green: 0.33, blue: 0.41, opacity: 0.7),
         settingsInputBackgroundColor: Color(red: 0.231, green: 0.231, blue: 0.227),
         tabbarColor: Color(red: 0.274, green: 0.274, blue: 0.274),
+        darkBackgroundColor: Color(red: 0.165, green: 0.165, blue: 0.157),
+        innerViewBackgroundColor: Color(red: 0.19, green: 0.19, blue: 0.18),
         characterCorrect: Color.green.opacity(0.8),
         characterIncorrect: Color.red.opacity(0.8),
         characterUpcoming: Color.gray.opacity(0.6),
@@ -90,6 +100,8 @@ struct ColorTheme {
         windowBackground: Color.white,
         settingsInputBackgroundColor: Color(red: 0.231, green: 0.231, blue: 0.227),
         tabbarColor: Color(red: 0.274, green: 0.274, blue: 0.274),
+        darkBackgroundColor: Color(red: 0.165, green: 0.165, blue: 0.157),
+        innerViewBackgroundColor: Color(red: 0.19, green: 0.19, blue: 0.18),
         characterCorrect: Color.green.opacity(0.8),
         characterIncorrect: Color.red.opacity(0.8),
         characterUpcoming: Color.gray.opacity(0.6),

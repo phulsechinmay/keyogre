@@ -78,7 +78,7 @@ struct MainContentView: View {
         }
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(theme.windowBackground)
+                .fill(theme.innerViewBackgroundColor)
         )
         .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 5)
         .onAppear {
